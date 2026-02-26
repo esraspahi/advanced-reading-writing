@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Guided Writing — {{ genre.display_name }} — Writing Study{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('student.genre_home', genre=genre_key) }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to {{ genre.display_name }}
+  </a>
+</div>
+
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="mb-0">Guided Writing Outline</h2>
+    <p class="text-muted mb-0">{{ genre.display_name }}</p>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <span id="gw-save-status" class="text-muted small">
+      {% if guided.last_saved %}Last saved: {{ guided.last_saved }}{% endif %}
+    </span>
+    <button class="btn btn-primary" onclick="saveGuidedWriting('{{ genre_key }}')">
+      <i class="bi bi-floppy me-1"></i>Save Outline
+    </button>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+
+    <!-- Title -->
+    <div class="mb-4">
+      <label for="gw-title" class="form-label fw-semibold">
+        <i class="bi bi-fonts me-1 text-primary"></i>Title
+      </label>
+      <textarea class="form-control" id="gw-title" rows="2"
+        placeholder="Enter the title of your essay">{{ guided.title }}</textarea>
+    </div>
+
+    <!-- Introduction / Thesis -->
+    <div class="mb-4">
+      <label for="gw-thesis" class="form-label fw-semibold">
+        <i class="bi bi-i-circle me-1 text-primary"></i>Introduction — Thesis Statement
+      </label>
+      <textarea class="form-control" id="gw-thesis" rows="3"
+        placeholder="Write your thesis statement here. State your main argument or central idea.">{{ guided.thesis_statement }}</textarea>
+    </div>
+
+    <hr class="my-4">
+
+    <!-- Body Paragraphs -->
+    {% for i in range(3) %}
+    {% set bp = guided.body_paragraphs[i] %}
+    {% set n = i + 1 %}
+    <div class="mb-4">
+      <h6 class="fw-semibold text-secondary mb-3">
+        <i class="bi bi-text-paragraph me-1"></i>Body Paragraph #{{ n }}
+      </h6>
+
+      <div class="mb-3">
+        <label for="gw-bp{{ n }}-topic" class="form-label">
+          <span class="fw-semibold">Topic Sentence</span>
+        </label>
+        <textarea class="form-control" id="gw-bp{{ n }}-topic" rows="2"
+          placeholder="Write the topic sentence for body paragraph {{ n }}.">{{ bp.topic_sentence }}</textarea>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="gw-bp{{ n }}-a" class="form-label text-muted">A.</label>
+          <textarea class="form-control" id="gw-bp{{ n }}-a" rows="2"
+            placeholder="Supporting point A">{{ bp.point_a }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label for="gw-bp{{ n }}-b" class="form-label text-muted">B.</label>
+          <textarea class="form-control" id="gw-bp{{ n }}-b" rows="2"
+            placeholder="Supporting point B">{{ bp.point_b }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label for="gw-bp{{ n }}-c" class="form-label text-muted">C.</label>
+          <textarea class="form-control" id="gw-bp{{ n }}-c" rows="2"
+            placeholder="Supporting point C">{{ bp.point_c }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label for="gw-bp{{ n }}-d" class="form-label text-muted">D.</label>
+          <textarea class="form-control" id="gw-bp{{ n }}-d" rows="2"
+            placeholder="Supporting point D">{{ bp.point_d }}</textarea>
+        </div>
+      </div>
+    </div>
+    {% if not loop.last %}<hr class="my-4">{% endif %}
+    {% endfor %}
+
+    <hr class="my-4">
+
+    <!-- Conclusion -->
+    <div class="mb-2">
+      <label for="gw-conclusion" class="form-label fw-semibold">
+        <i class="bi bi-check2-circle me-1 text-primary"></i>Conclusion
+      </label>
+      <textarea class="form-control" id="gw-conclusion" rows="3"
+        placeholder="Summarize your main points and restate your thesis in a new way.">{{ guided.conclusion }}</textarea>
+    </div>
+
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center">
+  <a href="{{ url_for('student.genre_home', genre=genre_key) }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+  <button class="btn btn-primary" onclick="saveGuidedWriting('{{ genre_key }}')">
+    <i class="bi bi-floppy me-1"></i>Save Outline
+  </button>
+</div>
+{% endblock %}

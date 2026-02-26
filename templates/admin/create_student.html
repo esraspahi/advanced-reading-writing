@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Create Student — Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm me-3">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <h3 class="mb-0">Create Student Account</h3>
+</div>
+
+<div class="row">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        {% if error %}
+          <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endif %}
+        <form method="POST" action="{{ url_for('admin.create_student') }}">
+          <div class="mb-3">
+            <label for="display_name" class="form-label">Full Name</label>
+            <input type="text" class="form-control" id="display_name" name="display_name"
+                   placeholder="e.g. Alice Smith" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input type="text" class="form-control" id="username" name="username"
+                   placeholder="Letters and numbers only, e.g. student01" required>
+            <div class="form-text">Lowercase letters and numbers only. Cannot be changed later.</div>
+          </div>
+          <div class="mb-4">
+            <label for="password" class="form-label">Password</label>
+            <input type="text" class="form-control" id="password" name="password"
+                   placeholder="Assign a temporary password" required>
+            <div class="form-text">Share this with the student. They cannot change it themselves.</div>
+          </div>
+          <button type="submit" class="btn btn-success w-100">
+            <i class="bi bi-person-plus me-1"></i>Create Account
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

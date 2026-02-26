@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+{% block title %}Independent Writing — {{ genre.display_name }} — Writing Study{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('student.genre_home', genre=genre_key) }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to {{ genre.display_name }}
+  </a>
+</div>
+
+<div class="d-flex align-items-start justify-content-between mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="mb-0">Independent Writing</h2>
+    <p class="text-muted mb-0">{{ genre.display_name }}</p>
+  </div>
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="small text-muted" id="progress-label">
+        {{ completed_decisions }} / {{ total_decisions }} decisions completed
+      </span>
+    </div>
+    <div class="progress" style="height: 8px; width: 180px;">
+      <div class="progress-bar bg-success" id="progress-bar" role="progressbar"
+           style="width: {{ (completed_decisions / total_decisions * 100)|int if total_decisions > 0 else 0 }}%"
+           aria-valuenow="{{ completed_decisions }}"
+           aria-valuemin="0" aria-valuemax="{{ total_decisions }}">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SECTION A: Initial Draft
+     ================================================================ -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0"><i class="bi bi-pencil me-2"></i>Step 1 — Initial Draft</h5>
+  </div>
+  <div class="card-body">
+    <p class="text-muted small mb-3">Write your first draft here. Your draft is saved automatically every 60 seconds, or you can save manually.</p>
+
+    <div class="d-flex align-items-center gap-3 mb-2">
+      <button class="btn btn-primary btn-sm" onclick="saveDraft('{{ genre_key }}', 'initial')">
+        <i class="bi bi-floppy me-1"></i>Save Draft
+      </button>
+      <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" id="autosave-initial-toggle"
+               checked onchange="toggleAutosave('initial')">
+        <label class="form-check-label small" for="autosave-initial-toggle">
+          Autosave: <span id="autosave-label-initial">ON</span>
+        </label>
+      </div>
+      <span id="save-status-initial" class="text-muted small">
+        {% if initial_drafts %}
+          Last saved: Version {{ initial_drafts[-1].version }} at {{ initial_drafts[-1].saved_at }}
+        {% endif %}
+      </span>
+    </div>
+
+    <textarea class="form-control font-monospace" id="initial-draft-textarea" rows="16"
+      placeholder="Write your essay here...">{{ current_initial }}</textarea>
+
+    {% if initial_drafts %}
+    <div class="accordion mt-3" id="initial-history">
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed py-2" type="button"
+                  data-bs-toggle="collapse" data-bs-target="#initial-history-body">
+            <small>Version history ({{ initial_drafts|length }} draft{{ 's' if initial_drafts|length != 1 else '' }})</small>
+          </button>
+        </h2>
+        <div id="initial-history-body" class="accordion-collapse collapse">
+          <div class="accordion-body p-0">
+            {% for draft in initial_drafts|reverse %}
+            <div class="p-3 border-bottom">
+              <div class="d-flex justify-content-between mb-1">
+                <small class="fw-semibold">Version {{ draft.version }}</small>
+                <small class="text-muted">{{ draft.saved_at }}</small>
+              </div>
+              <pre class="small text-muted mb-0 text-truncate" style="max-height:60px;overflow:hidden;">{{ draft.text[:300] }}{% if draft.text|length > 300 %}…{% endif %}</pre>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ================================================================
+     SECTION B: AI Prompts
+     ================================================================ -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-secondary text-white">
+    <h5 class="mb-0"><i class="bi bi-robot me-2"></i>Step 2 — Copy Prompts to AI</h5>
+  </div>
+  <div class="card-body">
+    <p class="text-muted small mb-4">
+      Copy each prompt below and paste it (along with your essay) into an AI tool such as ChatGPT.
+      Then copy the AI's response and paste it in Step 3 below.
+    </p>
+
+    <!-- Prompt 1: Language Features -->
+    <div class="mb-4">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h6 class="fw-semibold mb-0">
+          <span class="badge bg-primary me-2">Prompt 1</span>Language Features
+        </h6>
+        <button class="btn btn-outline-secondary btn-sm" onclick="copyPrompt('language')">
+          <i class="bi bi-clipboard me-1" id="copy-icon-language"></i>
+          <span id="copy-label-language">Copy</span>
+        </button>
+      </div>
+      <pre class="bg-light border rounded p-3 small" id="prompt-language"
+           style="white-space: pre-wrap; word-break: break-word;">{{ iw.prompt_language_text }}</pre>
+    </div>
+
+    <!-- Prompt 2: Rhetorical Moves -->
+    <div>
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h6 class="fw-semibold mb-0">
+          <span class="badge bg-success me-2">Prompt 2</span>Rhetorical Move Steps
+          <small class="text-muted fw-normal ms-1">({{ genre.display_name }})</small>
+        </h6>
+        <button class="btn btn-outline-secondary btn-sm" onclick="copyPrompt('moves')">
+          <i class="bi bi-clipboard me-1" id="copy-icon-moves"></i>
+          <span id="copy-label-moves">Copy</span>
+        </button>
+      </div>
+      <pre class="bg-light border rounded p-3 small" id="prompt-moves"
+           style="white-space: pre-wrap; word-break: break-word;">{{ iw.prompt_moves_text }}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SECTION C: Paste AI Feedback
+     ================================================================ -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-info text-white">
+    <h5 class="mb-0"><i class="bi bi-chat-text me-2"></i>Step 3 — Paste AI Feedback</h5>
+  </div>
+  <div class="card-body">
+    <p class="text-muted small mb-3">
+      Paste the AI's response to each prompt below, then click Save.
+    </p>
+
+    <div class="mb-4">
+      <label for="ai-language-feedback" class="form-label fw-semibold">
+        <span class="badge bg-primary me-1">Prompt 1</span>Language Feedback
+      </label>
+      <textarea class="form-control" id="ai-language-feedback" rows="8"
+        placeholder="Paste the AI's feedback on language features here...">{{ iw.language_feedback }}</textarea>
+    </div>
+
+    <div class="mb-4">
+      <label for="ai-moves-feedback" class="form-label fw-semibold">
+        <span class="badge bg-success me-1">Prompt 2</span>Rhetorical Moves Feedback
+      </label>
+      <textarea class="form-control" id="ai-moves-feedback" rows="8"
+        placeholder="Paste the AI's feedback on rhetorical move steps here...">{{ iw.moves_feedback }}</textarea>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-info text-white" onclick="saveAiFeedback('{{ genre_key }}')">
+        <i class="bi bi-floppy me-1"></i>Save Feedback
+      </button>
+      <span id="ai-feedback-save-msg" class="small text-muted"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     SECTION D: Feedback Decisions
+     ================================================================ -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-warning text-dark">
+    <h5 class="mb-0"><i class="bi bi-check2-square me-2"></i>Step 4 — Feedback Decisions</h5>
+  </div>
+  <div class="card-body">
+    <p class="text-muted small mb-4">
+      For each area of feedback, decide whether you accept or reject the AI's suggestions.
+      Provide a reason explaining your decision.
+    </p>
+
+    {% for key in decision_keys %}
+    {% set entry = iw.decisions[key] %}
+    <div class="card mb-3 border">
+      <div class="card-header bg-light d-flex align-items-center justify-content-between py-2">
+        <span class="fw-semibold small">{{ entry.display_name }}</span>
+        <span class="decision-status" id="status-{{ key }}">
+          {% if entry.decision == 'accepted' %}
+            <span class="badge bg-success"><i class="bi bi-check-lg me-1"></i>Accepted</span>
+          {% elif entry.decision == 'rejected' %}
+            <span class="badge bg-danger"><i class="bi bi-x-lg me-1"></i>Rejected</span>
+          {% else %}
+            <span class="badge bg-secondary">Not completed</span>
+          {% endif %}
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="decision-{{ key }}" class="form-label small fw-semibold">Decision</label>
+            <select class="form-select form-select-sm" id="decision-{{ key }}">
+              <option value="">-- Select --</option>
+              <option value="accepted" {% if entry.decision == 'accepted' %}selected{% endif %}>Accept</option>
+              <option value="rejected" {% if entry.decision == 'rejected' %}selected{% endif %}>Reject</option>
+            </select>
+          </div>
+          <div class="col-md-8">
+            <label for="reason-{{ key }}" class="form-label small fw-semibold">Reason</label>
+            <textarea class="form-control form-control-sm" id="reason-{{ key }}" rows="2"
+              placeholder="Explain why you accepted or rejected this feedback.">{{ entry.reason }}</textarea>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-3">
+          <button class="btn btn-outline-warning btn-sm"
+                  onclick="saveDecision('{{ genre_key }}', '{{ key }}')">
+            <i class="bi bi-floppy me-1"></i>Save
+          </button>
+          <span id="save-msg-{{ key }}" class="small text-muted"></span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+</div>
+
+<!-- ================================================================
+     SECTION E: Final Draft
+     ================================================================ -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-success text-white">
+    <h5 class="mb-0"><i class="bi bi-file-earmark-check me-2"></i>Step 5 — Final Draft</h5>
+  </div>
+  <div class="card-body">
+    <p class="text-muted small mb-3">
+      After reviewing the AI feedback and making your decisions, write your final revised essay here.
+    </p>
+
+    <div class="d-flex align-items-center gap-3 mb-2">
+      <button class="btn btn-success btn-sm" onclick="saveDraft('{{ genre_key }}', 'final')">
+        <i class="bi bi-floppy me-1"></i>Save Final Draft
+      </button>
+      <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" id="autosave-final-toggle"
+               checked onchange="toggleAutosave('final')">
+        <label class="form-check-label small" for="autosave-final-toggle">
+          Autosave: <span id="autosave-label-final">ON</span>
+        </label>
+      </div>
+      <span id="save-status-final" class="text-muted small">
+        {% if final_drafts %}
+          Last saved: Version {{ final_drafts[-1].version }} at {{ final_drafts[-1].saved_at }}
+        {% endif %}
+      </span>
+    </div>
+
+    <textarea class="form-control font-monospace" id="final-draft-textarea" rows="16"
+      placeholder="Write your final revised essay here...">{{ current_final }}</textarea>
+
+    {% if final_drafts %}
+    <div class="accordion mt-3" id="final-history">
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed py-2" type="button"
+                  data-bs-toggle="collapse" data-bs-target="#final-history-body">
+            <small>Version history ({{ final_drafts|length }} draft{{ 's' if final_drafts|length != 1 else '' }})</small>
+          </button>
+        </h2>
+        <div id="final-history-body" class="accordion-collapse collapse">
+          <div class="accordion-body p-0">
+            {% for draft in final_drafts|reverse %}
+            <div class="p-3 border-bottom">
+              <div class="d-flex justify-content-between mb-1">
+                <small class="fw-semibold">Version {{ draft.version }}</small>
+                <small class="text-muted">{{ draft.saved_at }}</small>
+              </div>
+              <pre class="small text-muted mb-0 text-truncate" style="max-height:60px;overflow:hidden;">{{ draft.text[:300] }}{% if draft.text|length > 300 %}…{% endif %}</pre>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<div class="d-flex justify-content-between">
+  <a href="{{ url_for('student.genre_home', genre=genre_key) }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Back
+  </a>
+  <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-primary">
+    <i class="bi bi-grid me-1"></i>Dashboard
+  </a>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const TOTAL_DECISIONS = {{ total_decisions }};
+  let completedDecisions = {{ completed_decisions }};
+
+  // Start autosave for both draft types
+  startAutosave('{{ genre_key }}', 'initial');
+  startAutosave('{{ genre_key }}', 'final');
+</script>
+{% endblock %}

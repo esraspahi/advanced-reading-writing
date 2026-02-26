@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}{{ student.display_name }} — Detail{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm me-3">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+  <div>
+    <h3 class="mb-0">{{ student.display_name }}</h3>
+    <p class="text-muted mb-0 small">Username: <code>{{ student.username }}</code> &mdash; Created: {{ student.created_at }}</p>
+  </div>
+  <a href="{{ url_for('admin.export_student', username=student.username) }}"
+     class="btn btn-outline-dark btn-sm ms-auto">
+    <i class="bi bi-download me-1"></i>Download JSON
+  </a>
+</div>
+
+{% for genre_key, info in genre_info.items() %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">{{ info.display_name }}</span>
+    <div class="d-flex align-items-center gap-2">
+      {% if info.status == 'not_started' %}
+        <span class="badge bg-secondary">Not Started</span>
+      {% elif info.status == 'in_progress' %}
+        <span class="badge bg-primary">In Progress</span>
+      {% else %}
+        <span class="badge bg-success">Complete</span>
+      {% endif %}
+      <small class="text-muted">
+        {{ info.decisions_completed }} / {{ info.total_decisions }} decisions &middot;
+        {{ info.initial_draft_count }} initial, {{ info.final_draft_count }} final draft{{ 's' if (info.initial_draft_count + info.final_draft_count) != 1 else '' }}
+      </small>
+    </div>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="accordion" id="genre-accordion-{{ genre_key }}">
+
+      <!-- 1. Guided Writing Outline -->
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed py-2 small" type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#guided-{{ genre_key }}">
+            <i class="bi bi-list-ol me-2"></i>Guided Writing Outline
+            {% set gw = info.guided_writing %}
+            {% if gw.title or gw.thesis_statement or gw.conclusion %}
+              <span class="badge bg-primary ms-2">Has data</span>
+            {% endif %}
+          </button>
+        </h2>
+        <div id="guided-{{ genre_key }}" class="accordion-collapse collapse">
+          <div class="accordion-body">
+            {% set gw = info.guided_writing %}
+            <dl class="row mb-0">
+              <dt class="col-sm-3">Title</dt>
+              <dd class="col-sm-9">{{ gw.title or '—' }}</dd>
+
+              <dt class="col-sm-3">Thesis Statement</dt>
+              <dd class="col-sm-9">{{ gw.thesis_statement or '—' }}</dd>
+
+              {% for bp in gw.body_paragraphs %}
+              <dt class="col-sm-3">Body Paragraph {{ bp.paragraph_number }}</dt>
+              <dd class="col-sm-9">
+                {% if bp.topic_sentence or bp.point_a or bp.point_b or bp.point_c or bp.point_d %}
+                <div class="mb-1"><strong>Topic Sentence:</strong> {{ bp.topic_sentence or '—' }}</div>
+                {% if bp.point_a %}<div class="text-muted small">A. {{ bp.point_a }}</div>{% endif %}
+                {% if bp.point_b %}<div class="text-muted small">B. {{ bp.point_b }}</div>{% endif %}
+                {% if bp.point_c %}<div class="text-muted small">C. {{ bp.point_c }}</div>{% endif %}
+                {% if bp.point_d %}<div class="text-muted small">D. {{ bp.point_d }}</div>{% endif %}
+                {% else %}
+                —
+                {% endif %}
+              </dd>
+              {% endfor %}
+
+              <dt class="col-sm-3">Conclusion</dt>
+              <dd class="col-sm-9">{{ gw.conclusion or '—' }}</dd>
+
+              <dt class="col-sm-3">Last Saved</dt>
+              <dd class="col-sm-9"><small class="text-muted">{{ gw.last_saved or '—' }}</small></dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Drafts -->
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed py-2 small" type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#drafts-{{ genre_key }}">
+            <i class="bi bi-file-text me-2"></i>
+            Drafts —
+            {{ info.initial_draft_count }} initial,
+            {{ info.final_draft_count }} final
+          </button>
+        </h2>
+        <div id="drafts-{{ genre_key }}" class="accordion-collapse collapse">
+          <div class="accordion-body p-0">
+
+            {% set iw = info.independent_writing %}
+
+            {% if iw.initial_drafts %}
+            <div class="px-3 pt-3">
+              <h6 class="text-muted small text-uppercase fw-semibold mb-2">Initial Drafts</h6>
+            </div>
+            <div class="list-group list-group-flush mb-3">
+              {% for draft in iw.initial_drafts|reverse %}
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="fw-semibold small">Version {{ draft.version }}</span>
+                  <small class="text-muted">{{ draft.saved_at }}</small>
+                </div>
+                <pre class="mb-0 small" style="white-space:pre-wrap;max-height:120px;overflow:auto;">{{ draft.text }}</pre>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small px-3 pt-3"><em>No initial drafts.</em></p>
+            {% endif %}
+
+            {% if iw.final_drafts %}
+            <div class="px-3 pt-2">
+              <h6 class="text-muted small text-uppercase fw-semibold mb-2">Final Drafts</h6>
+            </div>
+            <div class="list-group list-group-flush">
+              {% for draft in iw.final_drafts|reverse %}
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="fw-semibold small">Version {{ draft.version }}</span>
+                  <small class="text-muted">{{ draft.saved_at }}</small>
+                </div>
+                <pre class="mb-0 small" style="white-space:pre-wrap;max-height:120px;overflow:auto;">{{ draft.text }}</pre>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small px-3 pt-2 pb-2"><em>No final drafts.</em></p>
+            {% endif %}
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. AI Feedback & Decisions -->
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed py-2 small" type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#feedback-{{ genre_key }}">
+            <i class="bi bi-chat-text me-2"></i>
+            AI Feedback &amp; Decisions
+            <span class="badge bg-{% if info.decisions_completed == info.total_decisions %}success{% elif info.decisions_completed > 0 %}primary{% else %}secondary{% endif %} ms-2">
+              {{ info.decisions_completed }} / {{ info.total_decisions }}
+            </span>
+          </button>
+        </h2>
+        <div id="feedback-{{ genre_key }}" class="accordion-collapse collapse">
+          <div class="accordion-body">
+            {% set iw = info.independent_writing %}
+
+            <!-- Pasted AI feedback -->
+            {% if iw.language_feedback %}
+            <div class="mb-3">
+              <h6 class="small fw-semibold text-muted text-uppercase">Language Feedback (pasted)</h6>
+              <pre class="bg-light border rounded p-2 small"
+                   style="white-space:pre-wrap;max-height:160px;overflow:auto;">{{ iw.language_feedback }}</pre>
+            </div>
+            {% endif %}
+
+            {% if iw.moves_feedback %}
+            <div class="mb-3">
+              <h6 class="small fw-semibold text-muted text-uppercase">Rhetorical Moves Feedback (pasted)</h6>
+              <pre class="bg-light border rounded p-2 small"
+                   style="white-space:pre-wrap;max-height:160px;overflow:auto;">{{ iw.moves_feedback }}</pre>
+            </div>
+            {% endif %}
+
+            <!-- Decision table -->
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width:35%">Feedback Area</th>
+                    <th style="width:12%">Decision</th>
+                    <th>Reason</th>
+                    <th style="width:18%">Submitted</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for key in decision_keys %}
+                  {% set entry = iw.decisions[key] %}
+                  <tr>
+                    <td class="small fw-semibold">{{ entry.display_name }}</td>
+                    <td>
+                      {% if entry.decision == 'accepted' %}
+                        <span class="badge bg-success">Accepted</span>
+                      {% elif entry.decision == 'rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                      {% else %}
+                        <span class="badge bg-secondary">—</span>
+                      {% endif %}
+                    </td>
+                    <td class="small">{{ entry.reason or '—' }}</td>
+                    <td class="small text-muted">{{ entry.submitted_at or '—' }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /accordion -->
+  </div><!-- /card-body -->
+</div>
+{% endfor %}
+{% endblock %}

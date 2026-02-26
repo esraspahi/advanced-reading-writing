@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ genre.display_name }} — Writing Study{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary btn-sm mb-3">
+    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+  </a>
+  <h2 class="mb-0">{{ genre.display_name }}</h2>
+  <p class="text-muted">{{ genre.description }}</p>
+</div>
+
+<div class="row g-4">
+
+  <!-- Guided Writing Card -->
+  <div class="col-md-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex align-items-start justify-content-between mb-2">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-list-ol me-2 text-primary"></i>Guided Writing
+          </h5>
+          {% if guided_started %}
+            <span class="badge bg-primary">In Progress</span>
+          {% else %}
+            <span class="badge bg-secondary">Not Started</span>
+          {% endif %}
+        </div>
+        <p class="card-text text-muted small mb-3">
+          Complete the structured outline: title, thesis, body paragraphs, and conclusion.
+        </p>
+        {% if guided_started %}
+        <div class="mb-3">
+          <small class="text-success">
+            <i class="bi bi-check-circle me-1"></i>Outline started
+          </small>
+        </div>
+        {% endif %}
+        <div class="mt-auto">
+          <a href="{{ url_for('student.guided_writing', genre=genre_key) }}"
+             class="btn btn-primary w-100">
+            <i class="bi bi-pencil me-1"></i>
+            {% if guided_started %}Open Outline{% else %}Start Outline{% endif %}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Independent Writing Card -->
+  <div class="col-md-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex align-items-start justify-content-between mb-2">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-file-earmark-text me-2 text-success"></i>Independent Writing
+          </h5>
+          {% if genre_data.status == 'not_started' and initial_draft_count == 0 %}
+            <span class="badge bg-secondary">Not Started</span>
+          {% elif decisions_completed == total_decisions and final_draft_count > 0 %}
+            <span class="badge bg-success">Complete</span>
+          {% else %}
+            <span class="badge bg-primary">In Progress</span>
+          {% endif %}
+        </div>
+        <p class="card-text text-muted small mb-3">
+          Write your essay, get AI feedback using the provided prompts, and record your decisions.
+        </p>
+
+        <div class="mb-2">
+          <small class="text-muted">
+            <i class="bi bi-file-text me-1"></i>
+            {{ initial_draft_count }} initial draft{{ 's' if initial_draft_count != 1 else '' }},
+            {{ final_draft_count }} final draft{{ 's' if final_draft_count != 1 else '' }}
+          </small>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>Feedback decisions</span>
+            <span>{{ decisions_completed }} / {{ total_decisions }}</span>
+          </div>
+          <div class="progress" style="height: 6px;">
+            <div class="progress-bar bg-success" role="progressbar"
+                 style="width: {{ (decisions_completed / total_decisions * 100)|int if total_decisions > 0 else 0 }}%">
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-auto">
+          <a href="{{ url_for('student.independent_writing', genre=genre_key) }}"
+             class="btn btn-success w-100">
+            <i class="bi bi-pencil-square me-1"></i>
+            {% if initial_draft_count == 0 %}Start Writing{% else %}Continue Writing{% endif %}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

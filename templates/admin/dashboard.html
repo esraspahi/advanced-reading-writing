@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Writing Study{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <h2 class="mb-0">Admin Dashboard</h2>
+  <div class="ms-auto d-flex gap-2">
+    <a href="{{ url_for('admin.create_student') }}" class="btn btn-success btn-sm">
+      <i class="bi bi-person-plus me-1"></i>Add Student
+    </a>
+    <a href="{{ url_for('admin.reset_password') }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-key me-1"></i>Reset Password
+    </a>
+    <a href="{{ url_for('admin.export_all') }}" class="btn btn-outline-dark btn-sm">
+      <i class="bi bi-download me-1"></i>Export All (ZIP)
+    </a>
+  </div>
+</div>
+
+{% if summaries %}
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Student</th>
+          <th>Username</th>
+          <th>Genres Started</th>
+          <th>Genres Complete</th>
+          <th>Last Active</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in summaries %}
+        <tr>
+          <td class="fw-semibold">{{ s.display_name }}</td>
+          <td class="text-muted small"><code>{{ s.username }}</code></td>
+          <td>
+            <span class="badge bg-primary">{{ s.genres_started }} / 6</span>
+          </td>
+          <td>
+            <span class="badge bg-success">{{ s.genres_complete }} / 6</span>
+          </td>
+          <td class="small text-muted">{{ s.last_updated }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('admin.student_detail', username=s.username) }}"
+               class="btn btn-outline-primary btn-sm me-1">
+              <i class="bi bi-eye me-1"></i>View
+            </a>
+            <a href="{{ url_for('admin.export_student', username=s.username) }}"
+               class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-download me-1"></i>JSON
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+  No student accounts yet. <a href="{{ url_for('admin.create_student') }}">Create one now.</a>
+</div>
+{% endif %}
+{% endblock %}

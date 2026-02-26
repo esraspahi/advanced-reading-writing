@@ -1,0 +1,5 @@
+flask>=3.0
+werkzeug>=3.0
+filelock>=3.13
+python-dotenv>=1.0
+gunicorn>=21.0

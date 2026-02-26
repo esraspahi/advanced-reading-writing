@@ -1,0 +1,55 @@
+/* Essay draft textarea */
+#draft-textarea {
+  font-family: 'Georgia', serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+/* Version history text */
+.version-text {
+  white-space: pre-wrap;
+  font-family: 'Georgia', serif;
+  font-size: 0.85rem;
+  color: #555;
+  max-height: 200px;
+  overflow-y: auto;
+  background: #f8f9fa;
+  border-radius: 4px;
+  padding: 0.5rem;
+}
+
+/* Prompt blockquote */
+.blockquote-prompt {
+  background: #f0f4ff;
+  border-left: 4px solid #0d6efd;
+  padding: 0.75rem 1rem;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+
+/* Copy button overlaid on prompt */
+.copy-btn {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  font-size: 0.75rem;
+}
+
+/* Genre cards hover effect */
+.genre-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.genre-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1) !important;
+}
+
+/* Small save confirmation indicator */
+.save-confirmed {
+  color: #198754;
+  font-weight: 500;
+}
